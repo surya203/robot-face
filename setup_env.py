@@ -4,9 +4,10 @@ Run this once to set up your API key
 """
 
 import os
+import dotenv
 
 # Your Groq API key
-GROQ_API_KEY = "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"
+GROQ_API_KEY = dotenv.get_key('.env', 'GROQ_API_KEY')
 
 # Create .env file
 env_content = f"GROQ_API_KEY={GROQ_API_KEY}\n"
