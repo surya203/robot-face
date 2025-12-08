@@ -3,6 +3,7 @@ Voice Robot Face - Complete Voice Interaction System
 - Speech-to-Text (STT)
 - Groq API LLM (Llama 70B)
 - Text-to-Speech (TTS) with Lip Sync
+- Face Recognition and Emotion Detection
 """
 
 import pygame
@@ -11,6 +12,7 @@ import time
 import queue
 import os
 from robo import RobotFace, WIDTH, HEIGHT, FPS
+from face_recognition_emotion import FaceRecognitionEmotion, generate_cute_comment
 
 # Initialize Pygame
 pygame.init()
@@ -20,7 +22,7 @@ try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
-    pass  # python-dotenv not installed, will use environment variables directly
+    pass  
 
 class VoiceRobot:
     def __init__(self, screen):
@@ -48,6 +50,30 @@ class VoiceRobot:
         # Whisper model cache
         self.whisper_model = None
         
+        # Face recognition and emotion detection
+        self.face_detector = None
+        self.face_detection_enabled = False
+        self.last_emotion_comment_time = 0
+        self.emotion_comment_cooldown = 5.0  # Seconds between emotion comments
+        self.last_detected_emotion = None
+        self.last_detected_name = None
+        
+    def setup_face_detection(self, camera_index=0):
+        """Setup face recognition and emotion detection"""
+        try:
+            self.face_detector = FaceRecognitionEmotion(camera_index=camera_index)
+            if self.face_detector.start_detection():
+                self.face_detection_enabled = True
+                print("✓ Face detection enabled")
+                return True
+            else:
+                print("✗ Could not start face detection")
+                return False
+        except Exception as e:
+            print(f"✗ Error setting up face detection: {e}")
+            print("  Make sure camera is connected and OpenCV is installed")
+            return False
+    
     def setup_groq(self, api_key):
         """Setup Groq API client"""
         try:
@@ -180,16 +206,27 @@ class VoiceRobot:
         
         try:
             print("🤖 Sending to Groq API...")
+            
+            # Get current face/emotion context if available
+            emotion_context = ""
+            if self.face_detection_enabled and self.face_detector:
+                detection = self.face_detector.get_current_detection()
+                if detection['face_detected']:
+                    name = detection.get('face_name', '')
+                    emotion = detection.get('emotion', '')
+                    if emotion:
+                        emotion_context = f" The person in front of me ({name if name != 'Unknown' else 'a friend'}) looks {emotion}. "
+            
             # Create chat completion
             chat_completion = self.groq_client.chat.completions.create(
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are a friendly and helpful AI assistant named AI Nestham. Keep responses concise and conversational, under 100 words."
+                        "content": "You are a friendly and helpful AI assistant named AI Nestham, designed to interact with kids in a fun and educational way. Keep responses concise and conversational, under 100 words. Be warm, encouraging, and age-appropriate."
                     },
                     {
                         "role": "user",
-                        "content": user_text
+                        "content": emotion_context + user_text
                     }
                 ],
                 model="llama-3.3-70b-versatile",  # Using Llama 70B model
@@ -409,6 +446,59 @@ class VoiceRobot:
         interaction_thread_obj = threading.Thread(target=interaction_thread)
         interaction_thread_obj.daemon = True
         interaction_thread_obj.start()
+    
+    def check_and_comment_on_emotion(self):
+        """Check for faces/emotions and make cute comments if appropriate"""
+        if not self.face_detection_enabled or not self.face_detector:
+            return
+        
+        if self.is_listening or self.is_thinking or self.is_speaking:
+            return  # Don't interrupt ongoing interactions
+        
+        current_time = time.time()
+        detection = self.face_detector.get_current_detection()
+        
+        if not detection['face_detected']:
+            return
+        
+        emotion = detection.get('emotion')
+        face_name = detection.get('face_name')
+        
+        # Check if enough time has passed since last comment
+        if current_time - self.last_emotion_comment_time < self.emotion_comment_cooldown:
+            return
+        
+        # Only comment if emotion changed or it's a new person
+        if emotion and (emotion != self.last_detected_emotion or face_name != self.last_detected_name):
+            # Update robot expression based on emotion
+            self._update_robot_expression_from_emotion(emotion)
+            
+            # Generate and speak cute comment
+            comment = generate_cute_comment(emotion, face_name if face_name != "Unknown" else None)
+            
+            # Speak the comment
+            self.is_speaking = True
+            self.speaking_start_time = time.time()
+            self.speak_with_lip_sync(comment)
+            
+            self.last_emotion_comment_time = current_time
+            self.last_detected_emotion = emotion
+            self.last_detected_name = face_name
+    
+    def _update_robot_expression_from_emotion(self, emotion):
+        """Update robot face expression based on detected emotion"""
+        emotion_to_expression = {
+            'happy': 'happy',
+            'sad': 'sad',
+            'angry': 'angry',
+            'surprise': 'surprised',
+            'fear': 'surprised',  # Use surprised for fear
+            'neutral': 'happy',
+            'disgust': 'confused'
+        }
+        
+        expression = emotion_to_expression.get(emotion, 'happy')
+        self.robot.set_expression(expression)
 
 
 def main():
@@ -439,7 +529,23 @@ def main():
         print("⚠ Groq API not configured. LLM features will not work.")
         print("  Set GROQ_API_KEY environment variable or get your API key from: https://console.groq.com/")
     
+    # Setup face detection
+    print("\n" + "=" * 50)
+    print("Face Recognition Setup")
+    print("=" * 50)
+    try:
+        camera_index = int(input("Enter camera index (default 0, press Enter for default): ") or "0")
+        if voice_robot.setup_face_detection(camera_index=camera_index):
+            print("✓ Face detection ready! The robot will make cute comments about faces!")
+        else:
+            print("⚠ Face detection not available. Continuing without it.")
+    except ValueError:
+        print("⚠ Invalid camera index. Continuing without face detection.")
+    except KeyboardInterrupt:
+        print("\n⚠ Skipping face detection setup.")
+    
     print("\nPress 'T' to start voice interaction")
+    print("Press 'F' to register a new face")
     print("Press 'ESC' to exit\n")
     
     font = pygame.font.Font(None, 32)
@@ -454,6 +560,45 @@ def main():
                 if event.key == pygame.K_t:
                     # Start voice interaction
                     voice_robot.process_voice_interaction()
+                elif event.key == pygame.K_f:
+                    # Register new face
+                    if voice_robot.face_detection_enabled and voice_robot.face_detector:
+                        def register_face_thread():
+                            detection = voice_robot.face_detector.get_current_detection()
+                            if detection['face_detected']:
+                                print("\n" + "="*50)
+                                name = input("Enter name for this face: ").strip()
+                                if name:
+                                    # Wait a moment to get a good face capture
+                                    print("Capturing face... (stay still for 2 seconds)")
+                                    time.sleep(2)
+                                    
+                                    # Capture the face image
+                                    face_image = voice_robot.face_detector.capture_current_face()
+                                    if face_image is not None:
+                                        # Register the face
+                                        if voice_robot.face_detector.register_face(name, face_image):
+                                            print(f"✓ Face registration completed for {name}")
+                                            print("  The robot will now recognize this face!")
+                                            
+                                            # Make a cute comment
+                                            voice_robot.is_speaking = True
+                                            voice_robot.speaking_start_time = time.time()
+                                            greeting = f"Hello {name}! Nice to meet you! I'll remember your face!"
+                                            voice_robot.speak_with_lip_sync(greeting)
+                                        else:
+                                            print("✗ Failed to register face. Please try again.")
+                                    else:
+                                        print("✗ Could not capture face. Please try again.")
+                                else:
+                                    print("No name provided")
+                            else:
+                                print("No face detected. Please position yourself in front of the camera.")
+                        
+                        reg_thread = threading.Thread(target=register_face_thread, daemon=True)
+                        reg_thread.start()
+                    else:
+                        print("Face detection not enabled")
                 elif event.key == pygame.K_r:
                     # Manual reset if stuck
                     print("⚠ Manual reset triggered")
@@ -468,6 +613,9 @@ def main():
         
         # Update robot animations
         voice_robot.robot.update()
+        
+        # Check for faces/emotions and make cute comments
+        voice_robot.check_and_comment_on_emotion()
         
         # Check if TTS is complete and disable lip sync exactly when speech finishes
         if voice_robot.is_speaking and voice_robot.tts_complete_event.is_set():
@@ -538,9 +686,20 @@ def main():
                 screen.blit(response_surface, (10, y_offset))
                 y_offset += 25
         
+        # Draw face detection status
+        if voice_robot.face_detection_enabled and voice_robot.face_detector:
+            detection = voice_robot.face_detector.get_current_detection()
+            if detection['face_detected']:
+                face_info = f"Face: {detection.get('face_name', 'Unknown')}"
+                if detection.get('emotion'):
+                    face_info += f" | Emotion: {detection.get('emotion')}"
+                face_text = small_font.render(face_info, True, (0, 150, 0))
+                screen.blit(face_text, (10, HEIGHT - 100))
+        
         # Draw instructions
         instructions = [
             "T: Start voice interaction",
+            "F: Register new face",
             "R: Reset if stuck",
             "ESC: Exit"
         ]
@@ -552,6 +711,10 @@ def main():
         
         pygame.display.flip()
         clock.tick(FPS)
+    
+    # Cleanup
+    if voice_robot.face_detection_enabled and voice_robot.face_detector:
+        voice_robot.face_detector.stop_detection()
     
     pygame.quit()
 
