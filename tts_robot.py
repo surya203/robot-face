@@ -84,9 +84,6 @@ def main():
     processing_text = True  # Start processing immediately
     text_start_time = time.time()
     
-    font = pygame.font.Font(None, 36)
-    small_font = pygame.font.Font(None, 24)
-    
     running = True
     while running:
         for event in pygame.event.get():
@@ -118,25 +115,9 @@ def main():
         # Update robot animations
         robot.update()
         
-        # Draw everything
+        # Draw everything - full screen face only
         screen.fill((255, 255, 255))
         robot.draw_face()
-        
-        # Draw text display
-        text_surface = font.render(text, True, (50, 50, 50))
-        text_rect = text_surface.get_rect(center=(WIDTH // 2, 30))
-        screen.blit(text_surface, text_rect)
-        
-        # Draw instructions
-        instructions = [
-            "Space: Speak again",
-            "ESC: Exit"
-        ]
-        y_offset = HEIGHT - 50
-        for instruction in instructions:
-            inst_text = small_font.render(instruction, True, (150, 150, 150))
-            screen.blit(inst_text, (10, y_offset))
-            y_offset += 25
         
         pygame.display.flip()
         clock.tick(FPS)

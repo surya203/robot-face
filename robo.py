@@ -400,47 +400,87 @@ class RobotFace:
         else:
             face_color = PEACH
             border_color = PINK
-            
-        # Draw face glow effect
+        
+        # Full screen face - scale to fill entire screen
+        screen_width = self.width
+        screen_height = self.height
+        
+        # Calculate face dimensions to fill screen with padding
+        padding = 20
+        face_x = padding
+        face_y = padding
+        face_width = screen_width - (padding * 2)
+        face_height = screen_height - (padding * 2)
+        
+        # Draw face glow effect (full screen)
         if self.has_glow:
-            glow_rect = pygame.Rect(90, 40, 620, 400)
-            glow_surface = pygame.Surface((620, 400), pygame.SRCALPHA)
-            pygame.draw.rect(glow_surface, (*PINK[:3], 30), glow_surface.get_rect(), border_radius=50)
-            self.screen.blit(glow_surface, (90, 40))
+            glow_surface = pygame.Surface((face_width, face_height), pygame.SRCALPHA)
+            pygame.draw.rect(glow_surface, (*PINK[:3], 30), glow_surface.get_rect(), border_radius=60)
+            self.screen.blit(glow_surface, (face_x, face_y))
             
-        # Draw face rounded rectangle (more rounded, cuter)
-        face_rect = pygame.Rect(100, 50, 600, 380)
+        # Draw face rounded rectangle (full screen)
+        face_rect = pygame.Rect(face_x, face_y, face_width, face_height)
         pygame.draw.rect(self.screen, face_color, face_rect, border_radius=60)
         pygame.draw.rect(self.screen, border_color, face_rect, 4, border_radius=60)
         
-        # Add subtle highlight
-        highlight_rect = pygame.Rect(120, 70, 200, 150)
-        highlight_surface = pygame.Surface((200, 150), pygame.SRCALPHA)
+        # Add subtle highlight (scaled)
+        highlight_width = int(face_width * 0.33)
+        highlight_height = int(face_height * 0.39)
+        highlight_x = face_x + int(face_width * 0.05)
+        highlight_y = face_y + int(face_height * 0.05)
+        highlight_surface = pygame.Surface((highlight_width, highlight_height), pygame.SRCALPHA)
         pygame.draw.ellipse(highlight_surface, (*WHITE[:3], 40), highlight_surface.get_rect())
-        self.screen.blit(highlight_surface, (120, 70))
+        self.screen.blit(highlight_surface, (highlight_x, highlight_y))
         
-        # Draw ears if enabled (cuter, fluffier)
+        # Draw ears if enabled (cuter, fluffier) - scaled for full screen
         if self.has_ears:
             ear_color = ROSE_PINK
+            ear_size = int(face_height * 0.09)
+            ear_inner_size = int(ear_size * 0.57)
+            left_ear_x = int(face_x - ear_size * 0.5)
+            right_ear_x = int(face_x + face_width + ear_size * 0.5)
+            ear_y = int(face_y + face_height * 0.48)
             # Left ear (outer)
-            pygame.draw.circle(self.screen, ear_color, (75, 230), 35)
-            pygame.draw.circle(self.screen, border_color, (75, 230), 35, 3)
+            pygame.draw.circle(self.screen, ear_color, (left_ear_x, ear_y), ear_size)
+            pygame.draw.circle(self.screen, border_color, (left_ear_x, ear_y), ear_size, 3)
             # Left ear (inner)
-            pygame.draw.circle(self.screen, PINK, (75, 230), 20)
+            pygame.draw.circle(self.screen, PINK, (left_ear_x, ear_y), ear_inner_size)
             # Right ear (outer)
-            pygame.draw.circle(self.screen, ear_color, (725, 230), 35)
-            pygame.draw.circle(self.screen, border_color, (725, 230), 35, 3)
+            pygame.draw.circle(self.screen, ear_color, (right_ear_x, ear_y), ear_size)
+            pygame.draw.circle(self.screen, border_color, (right_ear_x, ear_y), ear_size, 3)
             # Right ear (inner)
-            pygame.draw.circle(self.screen, PINK, (725, 230), 20)
+            pygame.draw.circle(self.screen, PINK, (right_ear_x, ear_y), ear_inner_size)
             
-        # Draw hair if enabled (cuter, wavier)
+        # Draw hair if enabled (cuter, wavier) - scaled for full screen
         if self.has_hair:
             hair_color = (139, 90, 43)
             hair_outline = (80, 50, 30)
+            # Scale hair points based on screen size
+            scale_x = face_width / 600.0
+            scale_y = face_height / 380.0
+            base_y = face_y + int(face_height * 0.05)
             # Wavy hair pieces
-            points1 = [(280, 70), (300, 15), (320, 25), (340, 10), (360, 70)]
-            points2 = [(380, 70), (400, 20), (420, 30), (440, 15), (460, 70)]
-            points3 = [(480, 70), (500, 25), (520, 35), (540, 20), (560, 70)]
+            points1 = [
+                (int(face_x + 180 * scale_x), base_y),
+                (int(face_x + 200 * scale_x), int(face_y - 35 * scale_y)),
+                (int(face_x + 220 * scale_x), int(face_y - 25 * scale_y)),
+                (int(face_x + 240 * scale_x), int(face_y - 40 * scale_y)),
+                (int(face_x + 260 * scale_x), base_y)
+            ]
+            points2 = [
+                (int(face_x + 280 * scale_x), base_y),
+                (int(face_x + 300 * scale_x), int(face_y - 30 * scale_y)),
+                (int(face_x + 320 * scale_x), int(face_y - 20 * scale_y)),
+                (int(face_x + 340 * scale_x), int(face_y - 35 * scale_y)),
+                (int(face_x + 360 * scale_x), base_y)
+            ]
+            points3 = [
+                (int(face_x + 380 * scale_x), base_y),
+                (int(face_x + 400 * scale_x), int(face_y - 25 * scale_y)),
+                (int(face_x + 420 * scale_x), int(face_y - 15 * scale_y)),
+                (int(face_x + 440 * scale_x), int(face_y - 30 * scale_y)),
+                (int(face_x + 460 * scale_x), base_y)
+            ]
             pygame.draw.polygon(self.screen, hair_color, points1)
             pygame.draw.polygon(self.screen, hair_outline, points1, 2)
             pygame.draw.polygon(self.screen, hair_color, points2)
@@ -451,243 +491,328 @@ class RobotFace:
         # Draw eyes
         self.draw_eyes()
         
-        # Draw eyebrows if enabled (with different types)
+        # Draw eyebrows if enabled (with different types) - scaled for full screen
         if self.has_eyebrows:
             eyebrow_color = (80, 50, 30) if self.white_face else (200, 150, 100)
-            thickness = 5
+            thickness = max(3, int(5 * face_width / 800))
             
-            # Eyebrow positions (centered above eyes)
-            # Left eyebrow centered above left eye (center at ~310), right eyebrow centered above right eye (center at ~490)
-            left_eyebrow_x = 260  # Left eyebrow arc center ~310, width 100, so x = 310 - 50 = 260
-            right_eyebrow_x = 440  # Right eyebrow arc center ~490, width 100, so x = 490 - 50 = 440
+            # Scale eyebrow positions
+            scale_x = face_width / 600.0
+            scale_y = face_height / 380.0
+            eyebrow_width = int(100 * scale_x)
+            eyebrow_height = int(50 * scale_y)
+            
+            # Calculate eye center positions (scaled)
+            eye_center_y = int(face_y + face_height * 0.42)
+            left_eye_center_x = int(face_x + face_width * 0.35)
+            right_eye_center_x = int(face_x + face_width * 0.65)
+            
+            left_eyebrow_x = int(left_eye_center_x - eyebrow_width / 2)
+            right_eyebrow_x = int(right_eye_center_x - eyebrow_width / 2)
+            eyebrow_y = int(eye_center_y - eyebrow_height * 1.2)
             
             if self.eyebrow_type == "raised":
                 # Raised eyebrows (surprised)
-                pygame.draw.arc(self.screen, eyebrow_color, (left_eyebrow_x, 110, 100, 50), 0.3, math.pi - 0.3, thickness)
-                pygame.draw.arc(self.screen, eyebrow_color, (right_eyebrow_x, 110, 100, 50), 0.3, math.pi - 0.3, thickness)
+                pygame.draw.arc(self.screen, eyebrow_color, (left_eyebrow_x, eyebrow_y - 10, eyebrow_width, eyebrow_height), 0.3, math.pi - 0.3, thickness)
+                pygame.draw.arc(self.screen, eyebrow_color, (right_eyebrow_x, eyebrow_y - 10, eyebrow_width, eyebrow_height), 0.3, math.pi - 0.3, thickness)
             elif self.eyebrow_type == "sad":
                 # Sad eyebrows (inverted)
-                pygame.draw.arc(self.screen, eyebrow_color, (left_eyebrow_x, 140, 100, 50), math.pi + 0.3, 2*math.pi - 0.3, thickness)
-                pygame.draw.arc(self.screen, eyebrow_color, (right_eyebrow_x, 140, 100, 50), math.pi + 0.3, 2*math.pi - 0.3, thickness)
+                pygame.draw.arc(self.screen, eyebrow_color, (left_eyebrow_x, eyebrow_y + 20, eyebrow_width, eyebrow_height), math.pi + 0.3, 2*math.pi - 0.3, thickness)
+                pygame.draw.arc(self.screen, eyebrow_color, (right_eyebrow_x, eyebrow_y + 20, eyebrow_width, eyebrow_height), math.pi + 0.3, 2*math.pi - 0.3, thickness)
             elif self.eyebrow_type == "angry":
                 # Angry eyebrows (angled down)
-                pygame.draw.line(self.screen, eyebrow_color, (left_eyebrow_x + 10, 130), (left_eyebrow_x + 50, 150), thickness)
-                pygame.draw.line(self.screen, eyebrow_color, (right_eyebrow_x + 10, 130), (right_eyebrow_x + 50, 150), thickness)
+                pygame.draw.line(self.screen, eyebrow_color, (left_eyebrow_x + int(10 * scale_x), eyebrow_y + int(10 * scale_y)), (left_eyebrow_x + int(50 * scale_x), eyebrow_y + int(30 * scale_y)), thickness)
+                pygame.draw.line(self.screen, eyebrow_color, (right_eyebrow_x + int(10 * scale_x), eyebrow_y + int(10 * scale_y)), (right_eyebrow_x + int(50 * scale_x), eyebrow_y + int(30 * scale_y)), thickness)
             else:
                 # Normal eyebrows
-                pygame.draw.arc(self.screen, eyebrow_color, (left_eyebrow_x, 125, 100, 50), 0.2, math.pi - 0.2, thickness)
-                pygame.draw.arc(self.screen, eyebrow_color, (right_eyebrow_x, 125, 100, 50), 0.2, math.pi - 0.2, thickness)
+                pygame.draw.arc(self.screen, eyebrow_color, (left_eyebrow_x, eyebrow_y + 5, eyebrow_width, eyebrow_height), 0.2, math.pi - 0.2, thickness)
+                pygame.draw.arc(self.screen, eyebrow_color, (right_eyebrow_x, eyebrow_y + 5, eyebrow_width, eyebrow_height), 0.2, math.pi - 0.2, thickness)
             
-        # Draw nose if enabled (cuter, smaller)
+        # Draw nose if enabled (cuter, smaller) - scaled for full screen
         if self.has_nose:
             nose_color = (200, 150, 150) if self.white_face else (180, 120, 120)
+            nose_x = int(face_x + face_width / 2)
+            nose_y = int(face_y + face_height * 0.6)
+            nose_size = max(4, int(6 * face_width / 800))
+            nostril_size = max(1, int(2 * face_width / 800))
             # Cute small nose
-            pygame.draw.circle(self.screen, nose_color, (400, 280), 6)
+            pygame.draw.circle(self.screen, nose_color, (nose_x, nose_y), nose_size)
             # Nostrils
-            pygame.draw.circle(self.screen, nose_color, (397, 282), 2)
-            pygame.draw.circle(self.screen, nose_color, (403, 282), 2)
+            pygame.draw.circle(self.screen, nose_color, (nose_x - int(3 * face_width / 800), nose_y + int(2 * face_height / 480)), nostril_size)
+            pygame.draw.circle(self.screen, nose_color, (nose_x + int(3 * face_width / 800), nose_y + int(2 * face_height / 480)), nostril_size)
             
-        # Draw cheeks if enabled (cuter, with glow)
+        # Draw cheeks if enabled (cuter, with glow) - scaled for full screen
         if self.has_cheeks:
             cheek_color = ROSE_PINK
-            # Left cheek (with glow)
-            glow_surface = pygame.Surface((60, 60), pygame.SRCALPHA)
-            pygame.draw.circle(glow_surface, (*cheek_color[:3], 100), (30, 30), 30)
-            self.screen.blit(glow_surface, (190, 270))
-            pygame.draw.circle(self.screen, cheek_color, (220, 300), 25)
-            pygame.draw.circle(self.screen, PINK, (220, 300), 18)
-            # Right cheek (with glow)
-            glow_surface2 = pygame.Surface((60, 60), pygame.SRCALPHA)
-            pygame.draw.circle(glow_surface2, (*cheek_color[:3], 100), (30, 30), 30)
-            self.screen.blit(glow_surface2, (550, 270))
-            pygame.draw.circle(self.screen, cheek_color, (580, 300), 25)
-            pygame.draw.circle(self.screen, PINK, (580, 300), 18)
+            scale_x = face_width / 600.0
+            scale_y = face_height / 380.0
+            cheek_size = int(25 * scale_x)
+            cheek_inner_size = int(18 * scale_x)
+            glow_size = int(60 * scale_x)
             
-        # Draw mouth if enabled (with different types)
+            # Left cheek (with glow)
+            left_cheek_x = int(face_x + face_width * 0.2)
+            left_cheek_y = int(face_y + face_height * 0.71)
+            glow_surface = pygame.Surface((glow_size, glow_size), pygame.SRCALPHA)
+            pygame.draw.circle(glow_surface, (*cheek_color[:3], 100), (glow_size // 2, glow_size // 2), glow_size // 2)
+            self.screen.blit(glow_surface, (left_cheek_x - glow_size // 2, left_cheek_y - glow_size // 2))
+            pygame.draw.circle(self.screen, cheek_color, (left_cheek_x, left_cheek_y), cheek_size)
+            pygame.draw.circle(self.screen, PINK, (left_cheek_x, left_cheek_y), cheek_inner_size)
+            
+            # Right cheek (with glow)
+            right_cheek_x = int(face_x + face_width * 0.8)
+            right_cheek_y = int(face_y + face_height * 0.71)
+            glow_surface2 = pygame.Surface((glow_size, glow_size), pygame.SRCALPHA)
+            pygame.draw.circle(glow_surface2, (*cheek_color[:3], 100), (glow_size // 2, glow_size // 2), glow_size // 2)
+            self.screen.blit(glow_surface2, (right_cheek_x - glow_size // 2, right_cheek_y - glow_size // 2))
+            pygame.draw.circle(self.screen, cheek_color, (right_cheek_x, right_cheek_y), cheek_size)
+            pygame.draw.circle(self.screen, PINK, (right_cheek_x, right_cheek_y), cheek_inner_size)
+            
+        # Draw mouth if enabled (with different types) - scaled for full screen
         if self.has_mouth:
             mouth_color = (150, 100, 100) if self.white_face else (200, 150, 150)
-            thickness = 5
+            thickness = max(3, int(5 * face_width / 800))
+            
+            # Scale mouth positions
+            scale_x = face_width / 600.0
+            scale_y = face_height / 380.0
+            mouth_center_x = int(face_x + face_width / 2)
+            mouth_center_y = int(face_y + face_height * 0.73)
             
             # Lip sync takes priority if enabled
             if self.lip_sync_enabled and self.current_viseme != Viseme.SILENCE:
-                self.draw_viseme_mouth(mouth_color, thickness)
+                self.draw_viseme_mouth(mouth_color, thickness, mouth_center_x, mouth_center_y, scale_x, scale_y)
             elif self.mouth_type == "big_smile":
                 # Big happy smile
-                pygame.draw.arc(self.screen, mouth_color, (310, 310, 180, 80), math.pi, 2*math.pi, thickness)
+                mouth_width = int(180 * scale_x)
+                mouth_height = int(80 * scale_y)
+                pygame.draw.arc(self.screen, mouth_color, (mouth_center_x - mouth_width // 2, mouth_center_y - mouth_height // 2, mouth_width, mouth_height), math.pi, 2*math.pi, thickness)
                 # Add teeth
-                pygame.draw.arc(self.screen, WHITE, (330, 330, 140, 50), math.pi, 2*math.pi, 3)
+                pygame.draw.arc(self.screen, WHITE, (mouth_center_x - int(70 * scale_x), mouth_center_y - int(25 * scale_y), int(140 * scale_x), int(50 * scale_y)), math.pi, 2*math.pi, 3)
             elif self.mouth_type == "sad":
                 # Sad mouth (inverted)
-                pygame.draw.arc(self.screen, mouth_color, (320, 340, 160, 60), 0, math.pi, thickness)
+                mouth_width = int(160 * scale_x)
+                mouth_height = int(60 * scale_y)
+                pygame.draw.arc(self.screen, mouth_color, (mouth_center_x - mouth_width // 2, mouth_center_y - mouth_height // 2, mouth_width, mouth_height), 0, math.pi, thickness)
             elif self.mouth_type == "surprised":
                 # Surprised mouth (circle)
-                pygame.draw.circle(self.screen, mouth_color, (400, 350), 15, thickness)
+                pygame.draw.circle(self.screen, mouth_color, (mouth_center_x, mouth_center_y), int(15 * scale_x), thickness)
             elif self.mouth_type == "pout":
                 # Pouty mouth
-                pygame.draw.arc(self.screen, mouth_color, (320, 345, 160, 40), math.pi, 2*math.pi, thickness)
+                mouth_width = int(160 * scale_x)
+                mouth_height = int(40 * scale_y)
+                pygame.draw.arc(self.screen, mouth_color, (mouth_center_x - mouth_width // 2, mouth_center_y - mouth_height // 2, mouth_width, mouth_height), math.pi, 2*math.pi, thickness)
             elif self.mouth_type == "heart":
                 # Heart mouth (small)
-                points = [(400, 350), (390, 340), (380, 350), (400, 365), (420, 350), (410, 340)]
+                points = [
+                    (mouth_center_x, mouth_center_y),
+                    (int(mouth_center_x - 10 * scale_x), int(mouth_center_y - 10 * scale_y)),
+                    (int(mouth_center_x - 20 * scale_x), mouth_center_y),
+                    (mouth_center_x, int(mouth_center_y + 15 * scale_y)),
+                    (int(mouth_center_x + 20 * scale_x), mouth_center_y),
+                    (int(mouth_center_x + 10 * scale_x), int(mouth_center_y - 10 * scale_y))
+                ]
                 pygame.draw.polygon(self.screen, DEEP_PINK, points)
             else:
                 # Normal smile
-                pygame.draw.arc(self.screen, mouth_color, (320, 325, 160, 60), math.pi, 2*math.pi, thickness)
+                mouth_width = int(160 * scale_x)
+                mouth_height = int(60 * scale_y)
+                pygame.draw.arc(self.screen, mouth_color, (mouth_center_x - mouth_width // 2, mouth_center_y - mouth_height // 2, mouth_width, mouth_height), math.pi, 2*math.pi, thickness)
     
-    def draw_viseme_mouth(self, mouth_color, thickness):
-        """Draw mouth shape based on current viseme"""
-        center_x, center_y = 400, 350
+    def draw_viseme_mouth(self, mouth_color, thickness, center_x, center_y, scale_x, scale_y):
+        """Draw mouth shape based on current viseme - scaled for full screen"""
         
         if self.current_viseme == Viseme.SILENCE:
             # Closed/neutral mouth
-            pygame.draw.line(self.screen, mouth_color, (360, center_y), (440, center_y), thickness)
+            mouth_width = int(80 * scale_x)
+            pygame.draw.line(self.screen, mouth_color, (center_x - mouth_width // 2, center_y), (center_x + mouth_width // 2, center_y), thickness)
             
         elif self.current_viseme == Viseme.A:
             # Ah - wide open, tall
-            pygame.draw.ellipse(self.screen, mouth_color, (340, 320, 120, 60), thickness)
+            mouth_width = int(120 * scale_x)
+            mouth_height = int(60 * scale_y)
+            pygame.draw.ellipse(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), thickness)
             # Add tongue
-            pygame.draw.ellipse(self.screen, (220, 150, 150), (360, 335, 80, 30))
+            pygame.draw.ellipse(self.screen, (220, 150, 150), (center_x - int(40 * scale_x), center_y - int(15 * scale_y), int(80 * scale_x), int(30 * scale_y)))
             
         elif self.current_viseme == Viseme.E:
             # Eh - medium open, wide
-            pygame.draw.ellipse(self.screen, mouth_color, (350, 330, 100, 50), thickness)
+            mouth_width = int(100 * scale_x)
+            mouth_height = int(50 * scale_y)
+            pygame.draw.ellipse(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), thickness)
             
         elif self.current_viseme == Viseme.I:
             # Ee - wide smile, teeth showing
-            pygame.draw.arc(self.screen, mouth_color, (320, 325, 160, 50), math.pi, 2*math.pi, thickness)
+            mouth_width = int(160 * scale_x)
+            mouth_height = int(50 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), math.pi, 2*math.pi, thickness)
             # Add teeth
-            pygame.draw.arc(self.screen, WHITE, (340, 335, 120, 40), math.pi, 2*math.pi, 2)
+            pygame.draw.arc(self.screen, WHITE, (center_x - int(60 * scale_x), center_y - int(20 * scale_y), int(120 * scale_x), int(40 * scale_y)), math.pi, 2*math.pi, 2)
             
         elif self.current_viseme == Viseme.O:
             # Oh - rounded, medium open
-            pygame.draw.circle(self.screen, mouth_color, (center_x, center_y), 25, thickness)
-            pygame.draw.circle(self.screen, (220, 150, 150), (center_x, center_y), 18)
+            radius = int(25 * scale_x)
+            pygame.draw.circle(self.screen, mouth_color, (center_x, center_y), radius, thickness)
+            pygame.draw.circle(self.screen, (220, 150, 150), (center_x, center_y), int(18 * scale_x))
             
         elif self.current_viseme == Viseme.U:
             # Oo - very rounded, puckered
-            pygame.draw.circle(self.screen, mouth_color, (center_x, center_y), 20, thickness)
+            radius = int(20 * scale_x)
+            pygame.draw.circle(self.screen, mouth_color, (center_x, center_y), radius, thickness)
             # Add pucker lines
             for i in range(3):
-                offset = (i - 1) * 8
+                offset = (i - 1) * int(8 * scale_x)
                 pygame.draw.line(self.screen, mouth_color, 
-                               (center_x - 15 + offset, center_y - 5),
-                               (center_x - 15 + offset, center_y + 5), 2)
+                               (center_x - int(15 * scale_x) + offset, center_y - int(5 * scale_y)),
+                               (center_x - int(15 * scale_x) + offset, center_y + int(5 * scale_y)), 2)
             
         elif self.current_viseme == Viseme.MBP:
             # M, B, P - lips pressed together
-            pygame.draw.line(self.screen, mouth_color, (360, center_y - 3), (440, center_y - 3), thickness + 2)
-            pygame.draw.line(self.screen, mouth_color, (360, center_y + 3), (440, center_y + 3), thickness + 2)
+            mouth_width = int(80 * scale_x)
+            pygame.draw.line(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - int(3 * scale_y)), (center_x + mouth_width // 2, center_y - int(3 * scale_y)), thickness + 2)
+            pygame.draw.line(self.screen, mouth_color, (center_x - mouth_width // 2, center_y + int(3 * scale_y)), (center_x + mouth_width // 2, center_y + int(3 * scale_y)), thickness + 2)
             
         elif self.current_viseme == Viseme.FV:
             # F, V - upper teeth on lower lip
-            pygame.draw.arc(self.screen, mouth_color, (360, center_y - 5, 80, 20), 0, math.pi, thickness)
-            pygame.draw.line(self.screen, WHITE, (370, center_y), (430, center_y), 2)  # Teeth
+            mouth_width = int(80 * scale_x)
+            mouth_height = int(20 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - int(5 * scale_y), mouth_width, mouth_height), 0, math.pi, thickness)
+            pygame.draw.line(self.screen, WHITE, (center_x - int(30 * scale_x), center_y), (center_x + int(30 * scale_x), center_y), 2)  # Teeth
             
         elif self.current_viseme == Viseme.TH:
             # Th - tongue between teeth
-            pygame.draw.arc(self.screen, mouth_color, (360, center_y - 8, 80, 16), 0, math.pi, thickness)
-            pygame.draw.ellipse(self.screen, (220, 150, 150), (375, center_y - 3, 50, 6))  # Tongue
+            mouth_width = int(80 * scale_x)
+            mouth_height = int(16 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - int(8 * scale_y), mouth_width, mouth_height), 0, math.pi, thickness)
+            pygame.draw.ellipse(self.screen, (220, 150, 150), (center_x - int(25 * scale_x), center_y - int(3 * scale_y), int(50 * scale_x), int(6 * scale_y)))  # Tongue
             
         elif self.current_viseme == Viseme.TD:
             # T, D - tongue tip up
-            pygame.draw.arc(self.screen, mouth_color, (350, 330, 100, 40), 0, math.pi, thickness)
-            pygame.draw.circle(self.screen, (220, 150, 150), (center_x, center_y - 5), 8)  # Tongue tip
+            mouth_width = int(100 * scale_x)
+            mouth_height = int(40 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), 0, math.pi, thickness)
+            pygame.draw.circle(self.screen, (220, 150, 150), (center_x, center_y - int(5 * scale_y)), int(8 * scale_x))  # Tongue tip
             
         elif self.current_viseme == Viseme.KG:
             # K, G - back of tongue
-            pygame.draw.ellipse(self.screen, mouth_color, (350, 330, 100, 50), thickness)
-            pygame.draw.ellipse(self.screen, (220, 150, 150), (370, 340, 60, 30))  # Back tongue
+            mouth_width = int(100 * scale_x)
+            mouth_height = int(50 * scale_y)
+            pygame.draw.ellipse(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), thickness)
+            pygame.draw.ellipse(self.screen, (220, 150, 150), (center_x - int(30 * scale_x), center_y - int(15 * scale_y), int(60 * scale_x), int(30 * scale_y)))  # Back tongue
             
         elif self.current_viseme == Viseme.NNG:
             # N, NG - tongue up
-            pygame.draw.arc(self.screen, mouth_color, (350, 330, 100, 40), 0, math.pi, thickness)
-            pygame.draw.ellipse(self.screen, (220, 150, 150), (360, center_y - 10, 80, 20))  # Tongue up
+            mouth_width = int(100 * scale_x)
+            mouth_height = int(40 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), 0, math.pi, thickness)
+            pygame.draw.ellipse(self.screen, (220, 150, 150), (center_x - int(40 * scale_x), center_y - int(10 * scale_y), int(80 * scale_x), int(20 * scale_y)))  # Tongue up
             
         elif self.current_viseme == Viseme.L:
             # L - tongue tip up
-            pygame.draw.arc(self.screen, mouth_color, (350, 330, 100, 40), 0, math.pi, thickness)
-            pygame.draw.circle(self.screen, (220, 150, 150), (center_x, center_y - 8), 10)  # Tongue tip
+            mouth_width = int(100 * scale_x)
+            mouth_height = int(40 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), 0, math.pi, thickness)
+            pygame.draw.circle(self.screen, (220, 150, 150), (center_x, center_y - int(8 * scale_y)), int(10 * scale_x))  # Tongue tip
             
         elif self.current_viseme == Viseme.R:
             # R - rounded
-            pygame.draw.ellipse(self.screen, mouth_color, (360, 335, 80, 30), thickness)
+            mouth_width = int(80 * scale_x)
+            mouth_height = int(30 * scale_y)
+            pygame.draw.ellipse(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), thickness)
             
         elif self.current_viseme == Viseme.WQ:
             # W, Q - very puckered
-            pygame.draw.circle(self.screen, mouth_color, (center_x, center_y), 15, thickness)
+            radius = int(15 * scale_x)
+            pygame.draw.circle(self.screen, mouth_color, (center_x, center_y), radius, thickness)
             # Multiple pucker lines
             for i in range(5):
-                offset = (i - 2) * 6
+                offset = (i - 2) * int(6 * scale_x)
                 pygame.draw.line(self.screen, mouth_color,
-                               (center_x - 12 + offset, center_y - 8),
-                               (center_x - 12 + offset, center_y + 8), 2)
+                               (center_x - int(12 * scale_x) + offset, center_y - int(8 * scale_y)),
+                               (center_x - int(12 * scale_x) + offset, center_y + int(8 * scale_y)), 2)
             
         elif self.current_viseme == Viseme.SZ:
             # S, Z - teeth together, slight smile
-            pygame.draw.arc(self.screen, mouth_color, (340, 330, 120, 40), math.pi, 2*math.pi, thickness)
-            pygame.draw.line(self.screen, WHITE, (360, center_y - 5), (440, center_y - 5), 2)  # Upper teeth
-            pygame.draw.line(self.screen, WHITE, (360, center_y + 5), (440, center_y + 5), 2)  # Lower teeth
+            mouth_width = int(120 * scale_x)
+            mouth_height = int(40 * scale_y)
+            pygame.draw.arc(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), math.pi, 2*math.pi, thickness)
+            pygame.draw.line(self.screen, WHITE, (center_x - int(40 * scale_x), center_y - int(5 * scale_y)), (center_x + int(40 * scale_x), center_y - int(5 * scale_y)), 2)  # Upper teeth
+            pygame.draw.line(self.screen, WHITE, (center_x - int(40 * scale_x), center_y + int(5 * scale_y)), (center_x + int(40 * scale_x), center_y + int(5 * scale_y)), 2)  # Lower teeth
             
         elif self.current_viseme == Viseme.CHSH:
             # CH, SH - puckered forward
-            pygame.draw.ellipse(self.screen, mouth_color, (360, 335, 80, 35), thickness)
+            mouth_width = int(80 * scale_x)
+            mouth_height = int(35 * scale_y)
+            pygame.draw.ellipse(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), thickness)
             # Forward pucker
             for i in range(3):
-                offset = (i - 1) * 10
+                offset = (i - 1) * int(10 * scale_x)
                 pygame.draw.line(self.screen, mouth_color,
-                               (center_x - 5 + offset, center_y - 10),
-                               (center_x + 5 + offset, center_y + 10), 3)
+                               (center_x - int(5 * scale_x) + offset, center_y - int(10 * scale_y)),
+                               (center_x + int(5 * scale_x) + offset, center_y + int(10 * scale_y)), 3)
             
         elif self.current_viseme == Viseme.OPEN:
             # Wide open
-            pygame.draw.ellipse(self.screen, mouth_color, (330, 310, 140, 80), thickness)
-            pygame.draw.ellipse(self.screen, (220, 150, 150), (350, 325, 100, 50))  # Inside
+            mouth_width = int(140 * scale_x)
+            mouth_height = int(80 * scale_y)
+            pygame.draw.ellipse(self.screen, mouth_color, (center_x - mouth_width // 2, center_y - mouth_height // 2, mouth_width, mouth_height), thickness)
+            pygame.draw.ellipse(self.screen, (220, 150, 150), (center_x - int(50 * scale_x), center_y - int(25 * scale_y), int(100 * scale_x), int(50 * scale_y)))  # Inside
             
     def draw_eyes(self):
-        """Draw eyes with various states"""
+        """Draw eyes with various states - scaled for full screen"""
         eye_color = LIGHT_BLUE if self.has_blue_eyes else WHITE
         if self.white_face:
             eye_color = (220, 220, 220)
             
         pupil_color = BLACK if not self.white_face else (100, 100, 100)
         
-        # Eye positions (centered on screen)
-        # Screen center is 400, eye width is 85, spacing between eye centers ~180
-        # Left eye center: 400 - 90 = 310, so left eye x = 310 - 42.5 = 267.5
-        # Right eye center: 400 + 90 = 490, so right eye x = 490 - 42.5 = 447.5
-        left_eye_x = 268 + self.eye_offset_x
-        right_eye_x = 448 + self.eye_offset_x
-        eye_y = 200 + self.eye_offset_y
+        # Scale eye positions for full screen
+        scale_x = self.width / 800.0
+        scale_y = self.height / 480.0
         
-        # Determine eye size based on state
+        # Eye positions (centered on screen)
+        eye_center_y = int(self.height * 0.42)
+        left_eye_center_x = int(self.width * 0.35)
+        right_eye_center_x = int(self.width * 0.65)
+        
+        # Base eye size
+        base_eye_size = int(85 * scale_x)
+        left_eye_x = int(left_eye_center_x - base_eye_size / 2) + int(self.eye_offset_x * scale_x)
+        right_eye_x = int(right_eye_center_x - base_eye_size / 2) + int(self.eye_offset_x * scale_x)
+        eye_y = eye_center_y + int(self.eye_offset_y * scale_y)
+        
+        # Determine eye size based on state (scaled)
         if self.eye_state == EyeState.SMALL or (self.blink_timer > 0 and self.eye_state != EyeState.WINK_LEFT and self.eye_state != EyeState.WINK_RIGHT):
-            eye_width, eye_height = 80, 40
-            eye_y += 20
+            eye_width, eye_height = int(80 * scale_x), int(40 * scale_y)
+            eye_y += int(20 * scale_y)
         elif self.eye_state == EyeState.OVAL:
-            eye_width, eye_height = 60, 90
-            eye_y -= 10
+            eye_width, eye_height = int(60 * scale_x), int(90 * scale_y)
+            eye_y -= int(10 * scale_y)
         elif self.eye_state == EyeState.RAISED:
-            eye_width, eye_height = 95, 95
-            eye_y -= 20
+            eye_width, eye_height = int(95 * scale_x), int(95 * scale_y)
+            eye_y -= int(20 * scale_y)
         elif self.eye_state == EyeState.FAR:
-            left_eye_x -= 30
-            right_eye_x += 30
-            eye_width, eye_height = 70, 70
+            left_eye_x -= int(30 * scale_x)
+            right_eye_x += int(30 * scale_x)
+            eye_width, eye_height = int(70 * scale_x), int(70 * scale_y)
         else:
-            eye_width, eye_height = 85, 85
+            eye_width, eye_height = int(85 * scale_x), int(85 * scale_y)
             
         # Blinking animation
         if self.blink_timer > 0 and self.eye_state not in [EyeState.WINK_LEFT, EyeState.WINK_RIGHT]:
-            eye_height = max(5, eye_height - (self.blink_timer * 3))
+            eye_height = max(int(5 * scale_y), eye_height - int(self.blink_timer * 3 * scale_y))
             
         # Draw eyes based on state
         if self.eye_state == EyeState.HEART:
             # Heart eyes
-            self.draw_heart_eye(left_eye_x + eye_width/2, eye_y + eye_height/2, 40)
-            self.draw_heart_eye(right_eye_x + eye_width/2, eye_y + eye_height/2, 40)
+            heart_size = int(40 * scale_x)
+            self.draw_heart_eye(left_eye_x + eye_width/2, eye_y + eye_height/2, heart_size)
+            self.draw_heart_eye(right_eye_x + eye_width/2, eye_y + eye_height/2, heart_size)
         elif self.eye_state == EyeState.STAR:
             # Star eyes
-            self.draw_star_eye(left_eye_x + eye_width/2, eye_y + eye_height/2, 40)
-            self.draw_star_eye(right_eye_x + eye_width/2, eye_y + eye_height/2, 40)
+            star_size = int(40 * scale_x)
+            self.draw_star_eye(left_eye_x + eye_width/2, eye_y + eye_height/2, star_size)
+            self.draw_star_eye(right_eye_x + eye_width/2, eye_y + eye_height/2, star_size)
         elif self.eye_state == EyeState.WINK_LEFT:
             # Wink left eye closed
             self.draw_wink_eye(left_eye_x, eye_y, eye_width, eye_height, eye_color, pupil_color)
@@ -703,47 +828,57 @@ class RobotFace:
             self.draw_normal_eye(left_eye_x, eye_y, eye_width, eye_height, eye_color, pupil_color)
             self.draw_normal_eye(right_eye_x, eye_y, eye_width, eye_height, eye_color, pupil_color)
                     
-        # Draw eyelids if enabled
+        # Draw eyelids if enabled (scaled)
         if self.has_eyelids:
             eyelid_color = PEACH if self.white_face else (180, 150, 150)
+            eyelid_offset = int(10 * scale_x)
+            eyelid_height = int(60 * scale_y)
             # Left eyelid
             pygame.draw.arc(self.screen, eyelid_color, 
-                          (left_eye_x - 10, eye_y - 40, eye_width + 20, 60), 
-                          0, math.pi, 4)
+                          (left_eye_x - eyelid_offset, eye_y - int(40 * scale_y), eye_width + 2 * eyelid_offset, eyelid_height), 
+                          0, math.pi, max(2, int(4 * scale_x)))
             # Right eyelid
             pygame.draw.arc(self.screen, eyelid_color, 
-                          (right_eye_x - 10, eye_y - 40, eye_width + 20, 60), 
-                          0, math.pi, 4)
+                          (right_eye_x - eyelid_offset, eye_y - int(40 * scale_y), eye_width + 2 * eyelid_offset, eyelid_height), 
+                          0, math.pi, max(2, int(4 * scale_x)))
     
     def draw_normal_eye(self, x, y, width, height, eye_color, pupil_color):
-        """Draw a normal eye"""
+        """Draw a normal eye - scaled for full screen"""
+        scale_x = self.width / 800.0
+        scale_y = self.height / 480.0
+        
         # Eye highlight
         highlight_x = x + width * 0.3
         highlight_y = y + height * 0.3
-        pygame.draw.circle(self.screen, WHITE, (int(highlight_x), int(highlight_y)), 8)
+        highlight_size = max(4, int(8 * scale_x))
+        pygame.draw.circle(self.screen, WHITE, (int(highlight_x), int(highlight_y)), highlight_size)
         
         # Main eye
         pygame.draw.ellipse(self.screen, eye_color, (x, y, width, height))
-        pygame.draw.ellipse(self.screen, (150, 150, 150), (x, y, width, height), 3)
+        pygame.draw.ellipse(self.screen, (150, 150, 150), (x, y, width, height), max(2, int(3 * scale_x)))
         
         # Draw iris and pupil if enabled
         if self.has_pupils and self.blink_timer == 0:
-            pupil_size = 18 if self.eye_state != EyeState.SMALL else 12
-            center_x = int(x + width/2 + self.pupil_x)
-            center_y = int(y + height/2 + self.pupil_y)
+            base_pupil_size = 18 if self.eye_state != EyeState.SMALL else 12
+            pupil_size = int(base_pupil_size * scale_x)
+            center_x = int(x + width/2 + self.pupil_x * scale_x)
+            center_y = int(y + height/2 + self.pupil_y * scale_y)
             
             # Iris
             if self.has_iris:
                 iris_color = BLUE if not self.has_blue_eyes else (50, 150, 255)
                 if self.white_face:
                     iris_color = (150, 150, 200)
-                pygame.draw.circle(self.screen, iris_color, (center_x, center_y), pupil_size + 10, 2)
+                iris_size = int((pupil_size + 10) * scale_x)
+                pygame.draw.circle(self.screen, iris_color, (center_x, center_y), iris_size, max(1, int(2 * scale_x)))
             
             # Pupil
             pygame.draw.circle(self.screen, pupil_color, (center_x, center_y), pupil_size)
             
             # Pupil highlight
-            pygame.draw.circle(self.screen, WHITE, (center_x - 3, center_y - 3), 4)
+            highlight_offset = max(2, int(3 * scale_x))
+            highlight_radius = max(2, int(4 * scale_x))
+            pygame.draw.circle(self.screen, WHITE, (center_x - highlight_offset, center_y - highlight_offset), highlight_radius)
     
     def draw_wink_eye(self, x, y, width, height, eye_color, pupil_color):
         """Draw a winking eye"""
@@ -887,8 +1022,6 @@ def main():
     # Animation variables
     pupil_angle = 0
     
-    font = pygame.font.Font(None, 24)
-    
     running = True
     while running:
         for event in pygame.event.get():
@@ -958,32 +1091,9 @@ def main():
         # Update robot
         robot.update()
         
-        # Draw everything
+        # Draw everything - full screen face only
         screen.fill(WHITE)
         robot.draw_face()
-        
-        # Draw instructions
-        instructions = [
-            "Expressions:",
-            "1: Baseline  2: Happy  3: Cute",
-            "4: Surprised  5: Sleepy  6: Thinking",
-            "7: Sad  8: Excited  9: Shy  0: Angry",
-            "L: Love  K: Wink  U: Confused  S: Star Eyes",
-            "",
-            "Features:",
-            "B: Blink  C: Cheeks  E: Ears",
-            "H: Hair  N: Nose  W: White/Black Face",
-            "Space: Auto-blink",
-            "",
-            "Lip Sync:",
-            "T: Test lip sync  X: Disable"
-        ]
-        
-        y_offset = 10
-        for instruction in instructions:
-            text = font.render(instruction, True, (100, 100, 100))
-            screen.blit(text, (10, y_offset))
-            y_offset += 25
             
         pygame.display.flip()
         clock.tick(FPS)

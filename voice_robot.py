@@ -548,9 +548,6 @@ def main():
     print("Press 'F' to register a new face")
     print("Press 'ESC' to exit\n")
     
-    font = pygame.font.Font(None, 32)
-    small_font = pygame.font.Font(None, 24)
-    
     running = True
     while running:
         for event in pygame.event.get():
@@ -640,74 +637,9 @@ def main():
                 voice_robot.tts_complete_event.clear()
                 print("[Main Loop] State reset due to timeout - ready for next interaction")
         
-        # Draw everything
+        # Draw everything - full screen face only
         screen.fill((255, 255, 255))
         voice_robot.robot.draw_face()
-        
-        # Draw status text
-        status_y = 30
-        if voice_robot.is_listening:
-            status_text = font.render("🎤 Listening...", True, (0, 150, 0))
-            screen.blit(status_text, (WIDTH // 2 - 100, status_y))
-        elif voice_robot.is_thinking:
-            status_text = font.render("🤔 Thinking...", True, (0, 100, 200))
-            screen.blit(status_text, (WIDTH // 2 - 100, status_y))
-        elif voice_robot.is_speaking:
-            status_text = font.render("🗣️ Speaking...", True, (200, 0, 0))
-            screen.blit(status_text, (WIDTH // 2 - 100, status_y))
-        else:
-            status_text = font.render("Ready", True, (100, 100, 100))
-            screen.blit(status_text, (WIDTH // 2 - 50, status_y))
-        
-        # Draw user text
-        if voice_robot.current_text:
-            user_text_surface = small_font.render(f"You: {voice_robot.current_text}", True, (50, 50, 50))
-            screen.blit(user_text_surface, (10, 70))
-        
-        # Draw response text
-        if voice_robot.response_text:
-            # Wrap text if too long
-            response_lines = []
-            words = voice_robot.response_text.split()
-            current_line = "AI Nestham: "
-            for word in words:
-                test_line = current_line + word + " "
-                if small_font.size(test_line)[0] < WIDTH - 20:
-                    current_line = test_line
-                else:
-                    response_lines.append(current_line)
-                    current_line = word + " "
-            if current_line:
-                response_lines.append(current_line)
-            
-            y_offset = 100
-            for line in response_lines:
-                response_surface = small_font.render(line, True, (0, 100, 200))
-                screen.blit(response_surface, (10, y_offset))
-                y_offset += 25
-        
-        # Draw face detection status
-        if voice_robot.face_detection_enabled and voice_robot.face_detector:
-            detection = voice_robot.face_detector.get_current_detection()
-            if detection['face_detected']:
-                face_info = f"Face: {detection.get('face_name', 'Unknown')}"
-                if detection.get('emotion'):
-                    face_info += f" | Emotion: {detection.get('emotion')}"
-                face_text = small_font.render(face_info, True, (0, 150, 0))
-                screen.blit(face_text, (10, HEIGHT - 100))
-        
-        # Draw instructions
-        instructions = [
-            "T: Start voice interaction",
-            "F: Register new face",
-            "R: Reset if stuck",
-            "ESC: Exit"
-        ]
-        y_offset = HEIGHT - 50
-        for instruction in instructions:
-            inst_text = small_font.render(instruction, True, (150, 150, 150))
-            screen.blit(inst_text, (10, y_offset))
-            y_offset += 25
         
         pygame.display.flip()
         clock.tick(FPS)
